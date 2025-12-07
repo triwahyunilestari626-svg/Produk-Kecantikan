@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beauty Store - Dashboard Tanpa Keranjang Belanja</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS Global & Utility --- */
+        :root {
+            --primary-color: #ff4da6;
+            --secondary-color: #6c757d;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --border-color: #e9ecef;
+            --text-color: #343a3f;
+            --sidebar-width: 200px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Header / Navigasi Atas --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            background-color: var(--card-background);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-bottom: 3px solid var(--primary-color);
+            z-index: 1000;
+        }
+        
+        /* --- Sidebar Navigasi Kiri --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--card-background);
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            padding-top: 20px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+        
+        .sidebar .logo {
+             display: block;
+             text-align: center;
+             margin-bottom: 20px;
+             padding: 0 10px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            cursor: pointer;
+            border-left: 5px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active, .nav-item:hover {
+            color: var(--primary-color);
+            background-color: var(--background-color);
+            border-left-color: var(--primary-color);
+        }
+
+        /* --- Konten Utama Wrapper --- */
+        .main-content-wrapper {
+            flex-grow: 1;
+            padding-top: 60px;
+        }
+
+        .content-page {
+            padding: 30px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .content-page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Grid Layout di Halaman Home --- */
+        #home .main-container {
+            /* Diubah menjadi 3 kolom yang hampir sama */
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr; 
+            gap: 20px;
+        }
+
+        /* Grid Home: Karena Keranjang dihilangkan, kita tata ulang kolomnya */
+        .home-grid-item {
+            /* Items in home page now span 1 column by default */
+        }
+        
+        .card-span-2 {
+            grid-column: span 2;
+        }
+        .card-span-3 {
+            grid-column: span 3;
+        }
+        
+        /* --- Komponen Card & Detail lainnya --- */
+        .card {
+            background-color: var(--card-background);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+            color: var(--primary-color);
+        }
+        
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .product-table th, .product-table td {
+            padding: 8px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+        .product-table th {
+            background-color: #f1f1f1;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #e04090;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="logo">💖 **Beauty Store**</div>
+        
+        <a href="javascript:void(0);" class="nav-item active" data-page="home">🏠 Home</a>
+        <a href="javascript:void(0);" class="nav-item" data-page="produk">💄 Produk</a>
+        <a href="javascript:void(0);" class="nav-item" data-page="admin">⚙️ Admin</a>
+    </nav>
+
+    <div class="main-content-wrapper">
+        <header>
+            <div class="header-actions">
+                <input type="text" class="search-bar" placeholder="🔍 Masukkan kata kunci">
+            </div>
+            <div class="header-actions">
+                <a href="#">Lihat Riwayat</a>
+                <a href="#">Login/Daftar</a>
+            </div>
+        </header>
+
+        <div id="home" class="content-page active">
+            <div class="main-container">
+                
+                <div class="card card-span-3" style="display:flex; gap:20px; align-items:center;">
+                    <div style="flex-shrink:0;">
+                        <h2 style="color:white; background:var(--primary-color); padding:10px; border-radius:5px; margin:-20px -20px 10px -20px;">Selamat Datang di Dashboard Toko</h2>
+                        <img src="gambar.jpg" alt="Rak Produk Toko" style="width:250px; height:150px; object-fit: cover; border-radius: 5px;">
+                    </div>
+                    <div style="flex-grow:1;">
+                        <p style="font-size:14px;">Kelola inventaris, pesanan, dan keuangan Anda dari sini. Dashboard ini memberikan gambaran umum data penting secara *real-time*.</p>
+                        <div style="display:flex; gap:10px; margin-top:15px;">
+                            <button class="btn btn-primary" style="width:auto;" onclick="showPage('produk')">Kelola Produk</button>
+                            <button class="btn btn-secondary" style="width:auto;" onclick="showPage('admin')">Lihat Pesanan</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Pesanan Pending (3) 📦</h2>
+                    <table class="product-table" style="font-size:12px;">
+                        <thead>
+                            <tr><th>Order ID</th><th>Pelanggan</th><th>Total</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>#0011</td><td>Risma A.</td><td>Rp 450K</td></tr>
+                            <tr><td>#0010</td><td>Budi S.</td><td>Rp 180K</td></tr>
+                            <tr><td>#0009</td><td>Sari D.</td><td>Rp 220K</td></tr>
+                        </tbody>
+                    </table>
+                    <button class="btn btn-secondary" style="width:100%; margin-top:10px;" onclick="showPage('admin')">Lihat Semua Pesanan</button>
+                </div>
+
+                <div class="card">
+                    <h2>Produk Terlaris Minggu Ini</h2>
+                    <table class="product-table">
+                        <thead>
+                            <tr><th>Produk</th><th>Terjual</th><th>Harga</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Serum Vitamin C</td><td>15</td><td>Rp 180K</td></tr>
+                            <tr><td>Pembersih Wajah</td><td>30</td><td>Rp 95K</td></tr>
+                            <tr><td>Blush On Palette</td><td>22</td><td>Rp 180K</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h2>Daftar Stok Produk</h2>
+                    <div class="input-group">
+                        <input type="text" placeholder="Cari Produk atau Scan Barcode...">
+                    </div>
+                    <table class="product-table">
+                        <thead>
+                            <tr><th>Produk</th><th>Stok</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Foundation</td><td>25</td></tr>
+                            <tr><td>Moisturizer Jerawat</td><td>35</td></tr>
+                            <tr><td>Lip Tint</td><td>55</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="card card-span-3">
+                    <h2>Informasi Akun User</h2>
+                    <div class="input-group" style="display:flex; gap:10px;">
+                        <input type="email" placeholder="Email Pengguna" style="flex-grow:1;">
+                        <input type="password" placeholder="Password" style="flex-grow:1;">
+                        <button class="btn btn-primary" style="width:150px;">Login/Switch User</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="produk" class="content-page">
+            <div class="card">
+                <h2>Kelola Inventaris Produk 💄</h2>
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                    <input type="text" placeholder="Cari Produk..." style="width: 70%;">
+                    <button class="btn btn-primary" style="width: 28%;">Tambah Produk Baru</button>
+                </div>
+                
+                <table class="product-table">
+                    <thead>
+                        <tr><th>ID</th><th>Nama Produk</th><th>Harga Beli</th><th>Harga Jual</th><th>Stok</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>#101</td><td>Foundation Matte</td><td>Rp 100K</td><td>Rp 150K</td><td>25</td><td><button class="btn btn-secondary" style="padding: 5px 10px;">Edit</button></td></tr>
+                        <tr><td>#102</td><td>Moisturizer Jerawat</td><td>Rp 80K</td><td>Rp 130K</td><td>35</td><td><button class="btn btn-secondary" style="padding: 5px 10px;">Edit</button></td></tr>
+                        <tr><td>#103</td><td>Blush On Palette</td><td>Rp 120K</td><td>Rp 180K</td><td>40</td><td><button class="btn btn-secondary" style="padding: 5px 10px;">Edit</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="admin" class="content-page">
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:20px;">
+                
+                <div class="card">
+                    <h2>Daftar Pesanan Masuk (Pending) 📦</h2>
+                    <table class="product-table">
+                        <thead>
+                            <tr><th>Order ID</th><th>Tanggal</th><th>Pelanggan</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#0011</td><td>2025-12-05</td><td>Risma A. (Transfer Bank)</td><td>Rp 450.000</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                                <td><button class="btn btn-primary" style="padding: 5px 10px;">Proses</button></td>
+                            </tr>
+                            <tr>
+                                <td>#0010</td><td>2025-12-05</td><td>Budi S. (COD)</td><td>Rp 180.000</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                                <td><button class="btn btn-primary" style="padding: 5px 10px;">Proses</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="right-column" style="gap:20px;">
+                    <div class="card">
+                        <h2>Aksi Cepat Admin</h2>
+                        <div class="input-group">
+                            <label style="font-size:12px;">Kelola Produk:</label>
+                            <button class="btn btn-secondary" style="width:100%; margin-bottom: 5px;" onclick="showPage('produk')">Tambah Produk Baru</button>
+                            <label style="font-size:12px; margin-top:10px; display:block;">Kelola Laporan:</label>
+                            <button class="btn btn-secondary" style="width:100%;">Generate Laporan</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Pengaturan Toko</h2>
+                        <div class="input-group">
+                            <input type="text" placeholder="Nama Toko">
+                            <input type="text" placeholder="Alamat Toko">
+                            <button class="btn btn-primary">Simpan Pengaturan</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // FUNGSI GLOBAL untuk mengganti halaman.
+        function showPage(pageId) {
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-item');
+            const contentPages = document.querySelectorAll('.content-page');
+
+            // 1. Hapus kelas 'active' dari semua link sidebar dan halaman konten
+            sidebarLinks.forEach(link => link.classList.remove('active'));
+            contentPages.forEach(page => page.classList.remove('active'));
+
+            // 2. Tambahkan kelas 'active' ke link yang sesuai
+            const activeLink = document.querySelector(`[data-page="${pageId}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            // 3. Tampilkan halaman konten yang sesuai
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-item');
+            
+            // Tambahkan event listener untuk setiap link di sidebar
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.getAttribute('data-page');
+                    showPage(pageId);
+                });
+            });
+
+            // Tampilkan halaman 'home' saat pertama kali dimuat
+            const initialPage = 'home';
+            showPage(initialPage);
+        });
+    </script>
+
+</body>
+</html>
